@@ -21,7 +21,7 @@ android {
         applicationId = "com.nabla.docscan"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
+        versionCode = 2026052701
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
