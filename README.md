@@ -1,18 +1,22 @@
 # Nabla DocScan
 
-Android document scanner that uses the phone camera to scan multiple pages, automatically crops and enhances them, and saves the result as a PDF to a configurable OneDrive folder.
+Android document scanner that uses the phone camera to scan multiple pages, automatically crops and enhances them, generates a PDF, and uploads it to a configurable OneDrive folder.
 
 ---
 
 ## Features
 
-- **Multi-page scanning** — continuous capture with ML Kit Document Scanner (no extra taps per page)
+- **Multi-page scanning** — continuous capture with ML Kit Document Scanner (up to 50 pages per session, no extra taps per page)
 - **Auto-crop** — document edge detection built into ML Kit
-- **Image enhancement** — lighting and contrast correction for readable PDFs
-- **Best-effort OCR** — text recognition via ML Kit
-- **OneDrive upload** — authenticated via Microsoft MSAL, configurable target folder
-- **Review screen** — thumbnail preview with per-page delete before upload
-- **Custom filename** — set the PDF name before uploading
+- **Image enhancement** — lighting and contrast correction via adaptive thresholding
+- **PDF generation** — Android `PdfDocument` API; auto-rotates landscape pages, scales to A4
+- **Best-effort OCR** — text recognition via ML Kit Text Recognition (Latin script)
+- **OneDrive upload** — authenticated via Microsoft MSAL; simple PUT for files < 4 MB, chunked upload session for larger files
+- **Review screen** — thumbnail grid preview with per-page delete before upload
+- **Custom filename** — editable PDF name before upload (default: `YYYY-MM-DD_scan`)
+- **Folder picker** — browse and select target OneDrive folder in Settings
+- **Auto-upload toggle** — optionally upload automatically after scan processing
+- **OCR toggle** — enable/disable OCR in Settings
 
 ---
 
@@ -71,7 +75,7 @@ cp msal_config.template.json app/src/main/res/raw/msal_config.json
 
 ```bash
 ./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+# APK: app/build/outputs/apk/debug/com.nabla.docscan-debug.apk
 ```
 
 ---
@@ -95,18 +99,20 @@ cp msal_config.template.json app/src/main/res/raw/msal_config.json
 ## Usage
 
 1. Open the app — ML Kit scanner launches automatically
-2. Scan pages (camera shutter only — no extra taps)
+2. Scan pages (camera shutter only — no extra taps per page)
 3. Tap **Finished** in the scanner
-4. On the review screen:
-   - Set the PDF filename (default: `YYYY-MM-DD_scan`)
-   - Tap **+ Add Pages** to append more pages
-   - Tap **Review** to preview thumbnails and delete individual pages
-   - Tap **Upload** — PDF is generated and sent to OneDrive
-5. After upload the UI resets for the next scan
+4. Set the PDF filename (default: `YYYY-MM-DD_scan`)
+5. Tap **Review** to preview thumbnails and delete individual pages
+6. Tap **Finished** to process and upload to OneDrive
+7. After upload the UI resets for the next scan
 
 ### OneDrive Folder
 
-Go to **Settings** (gear icon) to configure the target OneDrive folder. Default is the OneDrive root.
+Go to **Settings** (gear icon) to:
+- Sign in / sign out with your Microsoft account
+- Select the target OneDrive folder
+- Toggle auto-upload
+- Toggle OCR
 
 ---
 
@@ -121,18 +127,18 @@ app/src/main/
 │   ├── model/
 │   │   └── ScanResult.kt             # Data models
 │   ├── repository/
-│   │   ├── OneDriveRepository.kt     # Graph API upload
+│   │   ├── OneDriveRepository.kt     # Graph API upload (simple PUT + chunked session)
 │   │   └── PreferencesRepository.kt  # DataStore settings
 │   ├── usecase/
 │   │   ├── EnhanceImageUseCase.kt    # Adaptive thresholding
-│   │   ├── GeneratePdfUseCase.kt     # Android PdfDocument
-│   │   └── OcrUseCase.kt             # ML Kit text recognition
+│   │   ├── GeneratePdfUseCase.kt     # Android PdfDocument (A4, auto-rotate, letterbox)
+│   │   └── OcrUseCase.kt             # ML Kit text recognition (best-effort)
 │   ├── viewmodel/
 │   │   ├── ScanViewModel.kt
 │   │   └── SettingsViewModel.kt
 │   └── ui/
 │       ├── scan/ScanActivity.kt      # Main screen
-│       ├── review/ReviewActivity.kt  # Thumbnail preview
+│       ├── review/ReviewActivity.kt  # Thumbnail preview + delete
 │       └── settings/SettingsActivity.kt
 └── res/
     ├── raw/msal_config.json          # MSAL configuration (git-ignored)
@@ -173,7 +179,7 @@ app/src/main/
 
 ## Version
 
-`2026.05.27.01` (versionCode `2026052701`)
+`1.0`
 
 ---
 

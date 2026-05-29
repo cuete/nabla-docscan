@@ -14,5 +14,8 @@ local.properties
 *.apk
 *.aab
 
+# Auto-generated version tracking (build-time, not committed)
+app/version.properties
+
 # MSAL config has real client_id — use msal_config.json.template
 app/src/main/res/raw/msal_config.json
