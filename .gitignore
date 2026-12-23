@@ -11,6 +11,8 @@ local.properties
 .cxx
 *.keystore
 *.jks
+*.p12
+signing.properties
 *.apk
 *.aab
 
@@ -19,3 +21,4 @@ app/version.properties
 
 # MSAL config has real client_id — use msal_config.json.template
 app/src/main/res/raw/msal_config.json
+app/src/release/res/raw/msal_config.json

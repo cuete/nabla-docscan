@@ -38,12 +38,20 @@ val buildNN = buildNumber.toString().padStart(2, '0')
 val computedVersionCode = "$todayCompact$buildNN".toInt()
 val computedVersionName = "1.0"
 
+// The release key lives outside the repo: local.properties only points at the file that describes it.
+val signingProps = localProperties.getProperty("release.signingProperties")?.let { path ->
+    val file = file(path.trim())
+    require(file.exists()) { "release.signingProperties points at a missing file: $file" }
+    Properties().apply { file.inputStream().use { load(it) } }
+}
+
 android {
+    // Code package only. The installed package name is applicationId below.
     namespace = "com.nabla.docscan"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.nabla.docscan"
+        applicationId = "com.nabla.scan"
         minSdk = 26
         targetSdk = 34
         versionCode = computedVersionCode
@@ -64,18 +72,35 @@ android {
         )
     }
 
-    // APK naming: <namespace>-debug.apk for debug, <namespace>.apk for release
+    // APK naming: <applicationId>-debug.apk for debug, <applicationId>.apk for release
     applicationVariants.all {
         val variant = this
         variant.outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            val ns = android.namespace ?: applicationId
-            output.outputFileName = if (variant.buildType.name == "debug") "$ns-debug.apk" else "$ns.apk"
+            output.outputFileName = if (variant.buildType.name == "debug") "$applicationId-debug.apk" else "$applicationId.apk"
         }
     }
 
+    signingConfigs {
+        signingProps?.let { props ->
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // Without a release key configured, the release APK is left unsigned.
     buildTypes {
+        debug {
+            manifestPlaceholders["msalSignaturePath"] = "/3kezWOFkN+leRVL/ddB4wxeCZnM="
+        }
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // Microsoft sign-in checks the signing certificate, so each key has its own redirect.
+            manifestPlaceholders["msalSignaturePath"] = "/2VEM3Uit76kUWzd3KlDa/m/rEw8="
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
