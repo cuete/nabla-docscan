@@ -59,7 +59,7 @@ cp msal_config.template.json app/src/main/res/raw/msal_config.json
 {
   "client_id": "<YOUR_AZURE_CLIENT_ID>",
   "authorization_user_agent": "DEFAULT",
-  "redirect_uri": "msauth://com.nabla.docscan/<YOUR_SIGNATURE_HASH>",
+  "redirect_uri": "msauth://com.nabla.scan/<YOUR_SIGNATURE_HASH>",
   "account_mode": "SINGLE",
   "broker_redirect_uri_registered": false,
   "authorities": [
@@ -75,8 +75,18 @@ cp msal_config.template.json app/src/main/res/raw/msal_config.json
 
 ```bash
 ./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/com.nabla.docscan-debug.apk
+# APK: app/build/outputs/apk/debug/com.nabla.scan-debug.apk
 ```
+
+### 5. Signed release build
+
+Point `release.signingProperties` in `local.properties` at a file outside the repo with `storeFile`,
+`storePassword`, `keyAlias` and `keyPassword`. Microsoft sign-in checks the signing certificate, so the release
+key needs its own redirect URI in the Azure app registration, in `app/src/release/res/raw/msal_config.json`
+(git-ignored) and in `msalSignaturePath` in `app/build.gradle.kts`. Then run `./gradlew assembleRelease`.
+
+A release APK can't update a debug install (different key): uninstall the debug one first, which clears the
+app's data.
 
 ---
 
@@ -85,7 +95,7 @@ cp msal_config.template.json app/src/main/res/raw/msal_config.json
 1. Go to [Azure Portal → App Registrations](https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/RegisteredApps)
 2. Open (or create) the shared Nabla app registration
 3. Navigate to **Authentication → Add a platform → Android**
-4. Package name: `com.nabla.docscan`
+4. Package name: `com.nabla.scan` (the Kotlin code stays in `com.nabla.docscan`)
 5. Signature hash (debug):
    ```bash
    keytool -exportcert -alias androiddebugkey \

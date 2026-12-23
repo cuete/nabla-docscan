@@ -57,12 +57,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <!--
-                    Replace YOUR_CLIENT_ID_HERE with your Azure AD app client ID.
-                    The data scheme must be: msauth.<package_name>
+                    msalSignaturePath is set per build type in app/build.gradle.kts, one hash per signing key.
+                    It must match redirect_uri in that build type's msal_config.json.
                 -->
                 <data
-                    android:host="com.nabla.docscan"
-                    android:path="/3kezWOFkN+leRVL/ddB4wxeCZnM="
+                    android:host="${applicationId}"
+                    android:path="${msalSignaturePath}"
                     android:scheme="msauth" />
             </intent-filter>
         </activity>
